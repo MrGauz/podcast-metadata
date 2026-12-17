@@ -1,14 +1,11 @@
 limit_req_zone $binary_remote_addr zone=podcast_metadata_limit:10m rate=10r/m;
 
 server {
-   if ($host = metadata.bilyk.me) {
-       return 301 https://$host$request_uri;
-   }
-
    listen 80;
    listen [::]:80;
    server_name metadata.bilyk.me;
-   return 301 https://$server_name$request_uri;
+
+   return 301 https://$host$request_uri;
 }
 
 server {
@@ -17,8 +14,9 @@ server {
    server_name metadata.bilyk.me;
 
    charset utf-8;
-   client_max_body_size 200M;
+   client_max_body_size 800M;
    limit_req zone=podcast_metadata_limit burst=20 nodelay;
+
    ssl_certificate /etc/letsencrypt/live/metadata.bilyk.me/fullchain.pem;
    ssl_certificate_key /etc/letsencrypt/live/metadata.bilyk.me/privkey.pem;
    include /etc/letsencrypt/options-ssl-nginx.conf;
@@ -28,7 +26,7 @@ server {
    error_log /var/log/nginx/metadata.bilyk.me.error.log;
 
    location / {
-       proxy_pass http://0.0.0.0:8000;
+       proxy_pass http://127.0.0.1:8000;
        proxy_set_header Host $host;
        proxy_set_header X-Real-IP $remote_addr;
        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
